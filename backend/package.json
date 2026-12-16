@@ -9,7 +9,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "node scripts/prepare-test-db.cjs && vitest run"
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "node scripts/prepare-test-db.cjs && vitest run tests/integration"
   },
   "dependencies": {
     "@prisma/client": "~6.12.0",

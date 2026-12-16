@@ -6,7 +6,7 @@ describe("test database preparation", () => {
   it.each([
     ["app", "app"],
     ["app_test", "app_test"],
-  ])("rejects application database %s and test database %s", (database, testDatabase) => {
+  ])("rejects unsafe application database %s and test database %s", (database, testDatabase) => {
     const result = spawnSync(process.execPath, [resolve("scripts/prepare-test-db.cjs")], {
       encoding: "utf8",
       env: {

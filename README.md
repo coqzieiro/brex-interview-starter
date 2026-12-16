@@ -2,122 +2,74 @@
 
 Full-stack scaffold for an AI-assisted coding interview.
 
-## Estrutura
+**Requisitos:** Node.js 20.19+ ou 22.12+, npm e Docker Compose.
 
-```text
-backend/src/          # API Express
-backend/prisma/       # Esquema e migrações Prisma
-backend/tests/        # Testes da API
-frontend/src/
-  app/                # Telas e composição da aplicação
-  components/         # Componentes visuais
-  services/           # Chamadas à API
-  types/              # Tipos TypeScript
-  styles/             # Estilos globais
-```
+## Iniciar
 
-No Vite, `app/` não cria rotas automaticamente; novas telas precisam ser conectadas à aplicação.
+Execute os comandos a partir da raiz do projeto, em terminais separados.
 
-## Rodar localmente
-
-Requisitos: Docker com Compose e Node.js 20.19+ ou 22.12+.
-
-1. Inicie o PostgreSQL, disponível na porta `15432` do host:
-
-   ```bash
-   docker compose up -d
-   ```
-
-2. Em outro terminal, instale e configure o backend:
-
-   ```bash
-   cd backend
-   cp .env.example .env
-   npm install
-   npx prisma generate
-   ```
-
-   Para um banco novo e vazio, aplique as migrações:
-
-   ```bash
-   npx prisma migrate deploy
-   ```
-
-   Inicie a API:
-
-   ```bash
-   npm run dev
-   ```
-
-   API: http://localhost:8000. Health check: http://localhost:8000/health.
-
-3. Em outro terminal, inicie o frontend:
-
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-   Interface: http://localhost:3000.
-
-O frontend usa a API REST, com proxy local para a porta 8000. Ao publicar frontend e API em origens diferentes, configure `VITE_API_BASE_URL` no frontend e `CORS_ORIGINS` no backend.
-
-## Comandos do Prisma
-
-Execute no diretório `backend`:
+### 1. Banco de dados
 
 ```bash
-npx prisma generate                    # Gerar o cliente
-npx prisma migrate dev --name alteracao # Criar e aplicar migração de desenvolvimento
-npx prisma migrate deploy              # Aplicar migrações existentes
-npx prisma studio                      # Abrir interface para o banco
+docker compose up -d
 ```
 
-Para limpar o banco de desenvolvimento e reaplicar as migrações:
+PostgreSQL: `localhost:15432`. Os dados ficam no volume `postgres_data`.
+
+### 2. Backend
 
 ```bash
-npx prisma migrate reset
+cd backend
+cp -n .env.example .env
+npm install
+npx prisma generate
+npm start
 ```
 
-**Atenção:** esse comando apaga todos os dados do banco configurado em `backend/.env`. Use-o somente em um banco descartável. O comando `migrate dev` também pode solicitar uma confirmação de reset se detectar inconsistências: não confirme em um banco com dados que deseje manter.
-
-Para consultar o banco pelo terminal, execute na raiz do projeto:
+Em um banco novo e vazio, aplique as migrações e inicie a API:
 
 ```bash
-docker compose exec db psql -U postgres -d brex
+npx prisma migrate deploy
+npm run dev
 ```
 
-No `psql`, use `\dt` para listar tabelas, `SELECT * FROM messages;` para ver os dados e `\q` para sair. Os dados ficam no volume Docker `postgres_data`.
+API: http://localhost:8000 
+Health check: http://localhost:8000/health.
 
-## Comandos do backend
+### 3. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Interface: http://localhost:3000. 
+
+## Testes
 
 No diretório `backend`:
 
 ```bash
-npm run dev    # Desenvolvimento com recarga automática
-npm run build  # Compilar TypeScript em dist/
-npm start      # Iniciar o código compilado
-npm test       # Testes de integração (requer banco de teste, veja abaixo)
+npm run test:unit        # Unitários, sem banco de dados
+npm run test:integration # Integração com PostgreSQL (TEST_DATABASE_URL)
+npm test                 # Ambos
 ```
-
-### Testes
-
-Configure `TEST_DATABASE_URL` em `backend/.env` com um banco PostgreSQL **separado e descartável**. O arquivo `.env.example` já contém uma configuração local. Com o Docker iniciado, execute:
-
-```bash
-cd backend
-npm test
-```
-
-O comando cria o banco de teste se necessário e aplica as migrações. O usuário do PostgreSQL deve ter permissão para criar bancos. O nome do banco de teste deve terminar em `_test` e ser diferente do banco da aplicação. Os testes removem apenas as mensagens criadas por eles.
-
-## Comandos do frontend
 
 No diretório `frontend`:
 
 ```bash
-npm run dev    # Desenvolvimento
-npm run build  # Verificação de tipos e build de produção
-npm start      # Visualizar o build de produção localmente
+cd frontend
+npm run check
+```
+O frontend ainda não possui testes automatizados. 
+
+## Comandos úteis
+
+```bash
+npx prisma studio                      # Visualizar o banco
+npx prisma migrate dev --name alteracao # Criar migração de desenvolvimento
+npx prisma migrate deploy              # Aplicar migrações existentes
+npx prisma migrate reset               # Reseta o banco de dados 
+npm run build                          # Compilar o backend/frontend
 ```

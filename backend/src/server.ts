@@ -1,8 +1,7 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
 import { createApp } from "./app";
+import { prisma } from "./app/database/client";
 
-const prisma = new PrismaClient();
 const port = Number(process.env.PORT ?? 8000);
 
 async function start() {
